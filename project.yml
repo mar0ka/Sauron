@@ -1,0 +1,18 @@
+name: Sauron
+options:
+  bundleIdPrefix: com.mar0ka
+targets:
+  Sauron:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - NetworkApp.swift
+      - NetworkToolView.swift
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.mar0ka.Sauron
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
