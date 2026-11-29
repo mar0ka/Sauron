@@ -2,41 +2,20 @@ name: Build Unsigned IPA
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-14
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode Project
-        run: xcodegen generate
-
-      - name: Build App
-        run: |
-          xcodebuild -project Sauron.xcodeproj \
-            -scheme Sauron \
-            -sdk iphoneos \
-            -configuration Release \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
-
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/Sauron.app Payload/
-          zip -r Sauron.ipa Payload
-
-      - name: Upload IPA Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project Sauron.xcodeproj -scheme Sauron -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - run: mkdir -p Payload && cp -r build/Build/Products/Release-iphoneos/Sauron.app Payload/ && zip -r Sauron.ipa Payload
+      - uses: actions/upload-artifact@v4
         with:
           name: Sauron-IPA
           path: Sauron.ipa
