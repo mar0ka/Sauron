@@ -1,19 +1,42 @@
-name: Check Swift Files
+name: Build Unsigned IPA
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  check:
-    runs-on: macos-latest
+  build:
+    runs-on: macos-14
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Check Swift syntax
-      run: |
-        echo "Проверяем файлы кода:"
-        swiftc --version
-        swiftc NetworkApp.swift NetworkToolView.swift -parse
-        echo "Синтаксис файлов проверен успешно!"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build App
+        run: |
+          xcodebuild -project Sauron.xcodeproj \
+            -scheme Sauron \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Sauron.app Payload/
+          zip -r Sauron.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sauron-IPA
+          path: Sauron.ipa
