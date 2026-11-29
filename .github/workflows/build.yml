@@ -1,24 +1,19 @@
-name: Build SwiftUI App
+name: Check Swift Files
 
 on:
   push:
     branches: [ "main" ]
 
 jobs:
-  build:
-    name: Build iOS App
+  check:
     runs-on: macos-latest
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
 
-    - name: Set up Xcode
-      uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: '15.0'
-
-    - name: Check files
+    - name: Check Swift syntax
       run: |
-        echo "Проверяем наличие файлов проекта:"
-        ls -la
+        echo "Проверяем файлы кода:"
+        swiftc --version
+        swiftc NetworkApp.swift NetworkToolView.swift -parse
+        echo "Синтаксис файлов проверен успешно!"
